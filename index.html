@@ -5,1095 +5,316 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EscalateIQ — Service Intelligence Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root {
-  --bg: #08090d;
-  --surface: #0f1118;
-  --card: #161a26;
-  --border: #1f2538;
-  --border2: #2a3050;
-  --accent: #e8622a;
-  --accent2: #f0a045;
-  --blue: #4a9eff;
-  --green: #2ecc71;
-  --red: #e74c3c;
-  --text: #dde2f0;
-  --muted: #5a6080;
-  --muted2: #8891b0;
-  --low: #2ecc71;
-  --medium: #f0a045;
-  --high: #e8622a;
-  --critical: #e74c3c;
-  --font-display: 'Syne', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* ─── LANDING PAGE ─── */
-#landing {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 40px 24px;
-  text-align: center;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232,98,42,0.15) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(74,158,255,0.06) 0%, transparent 50%),
-    var(--bg);
-}
-
-/* animated grid bg */
-#landing::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 60px 60px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 80%);
-  pointer-events: none;
-}
-
-.landing-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(232,98,42,0.12);
-  border: 1px solid rgba(232,98,42,0.3);
-  border-radius: 100px;
-  padding: 6px 16px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 28px;
-  animation: fadeUp 0.6s ease both;
-}
-
-.landing-badge::before {
-  content: '';
-  width: 6px; height: 6px;
-  background: var(--accent);
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%,100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.3); }
-}
-
-h1.hero {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 8vw, 5.5rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -1px;
-  margin-bottom: 20px;
-  animation: fadeUp 0.6s 0.1s ease both;
-}
-
-h1.hero span { color: var(--accent); }
-
-.hero-sub {
-  font-size: clamp(1rem, 2.5vw, 1.2rem);
-  color: var(--muted2);
-  max-width: 560px;
-  line-height: 1.7;
-  font-weight: 300;
-  margin-bottom: 40px;
-  animation: fadeUp 0.6s 0.2s ease both;
-}
-
-.hero-ctas {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-  animation: fadeUp 0.6s 0.3s ease both;
-}
-
-.btn-primary {
-  padding: 14px 32px;
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  transition: all 0.2s;
-  clip-path: polygon(0 0, 93% 0, 100% 18%, 100% 100%, 7% 100%, 0 82%);
-}
-.btn-primary:hover { background: #f07040; transform: translateY(-2px); }
-
-.btn-ghost {
-  padding: 14px 28px;
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border2);
-  border-radius: 10px;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
-/* stats row */
-.stats-row {
-  display: flex;
-  gap: 40px;
-  margin-top: 64px;
-  flex-wrap: wrap;
-  justify-content: center;
-  animation: fadeUp 0.6s 0.4s ease both;
-}
-
-.stat {
-  text-align: center;
-}
-
-.stat-num {
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: var(--accent);
-  line-height: 1;
-  display: block;
-}
-
-.stat-label {
-  font-size: 0.75rem;
-  color: var(--muted);
-  letter-spacing: 0.5px;
-  margin-top: 4px;
-  display: block;
-}
-
-/* features strip */
-.features-strip {
-  display: flex;
-  gap: 16px;
-  margin-top: 56px;
-  flex-wrap: wrap;
-  justify-content: center;
-  animation: fadeUp 0.6s 0.5s ease both;
-}
-
-.feature-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 0.82rem;
-  color: var(--muted2);
-}
-
-.feature-pill .dot {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-/* how it works strip */
-.how-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0;
-  margin-top: 80px;
-  width: 100%;
-  max-width: 900px;
-  animation: fadeUp 0.6s 0.6s ease both;
-}
-
-.how-step {
-  position: relative;
-  padding: 24px 20px;
-  text-align: center;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.how-step:not(:last-child)::after {
-  content: '→';
-  position: absolute;
-  right: -14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--accent);
-  font-size: 1.1rem;
-  z-index: 1;
-  background: var(--bg);
-  padding: 2px 4px;
-}
-
-.how-step:first-child { border-radius: 10px 0 0 10px; }
-.how-step:last-child { border-radius: 0 10px 10px 0; }
-
-.how-num {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--accent);
-  margin-bottom: 8px;
-  display: block;
-  letter-spacing: 1px;
-}
-
-.how-title {
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.how-desc {
-  font-size: 0.75rem;
-  color: var(--muted2);
-  line-height: 1.5;
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ─── MODAL (How it works) ─── */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.85);
-  backdrop-filter: blur(6px);
-  z-index: 1000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.modal-overlay.open { display: flex; }
-
-.modal {
-  background: var(--surface);
-  border: 1px solid var(--border2);
-  border-radius: 16px;
-  width: 100%;
-  max-width: 720px;
-  max-height: 90vh;
-  overflow-y: auto;
-  animation: modalIn 0.3s ease;
-}
-
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.95) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-.modal-header {
-  padding: 28px 32px 20px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: sticky;
-  top: 0;
-  background: var(--surface);
-}
-
-.modal-title {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 800;
-}
-
-.modal-close {
-  background: none;
-  border: 1px solid var(--border2);
-  color: var(--muted2);
-  width: 34px; height: 34px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1.1rem;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.2s;
-}
-.modal-close:hover { border-color: var(--accent); color: var(--accent); }
-
-.modal-body { padding: 28px 32px; }
-
-.modal-section {
-  margin-bottom: 32px;
-}
-
-.modal-section-title {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--accent);
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.modal-section-title::before {
-  content: '';
-  width: 4px; height: 16px;
-  background: var(--accent);
-  border-radius: 2px;
-}
-
-.modal-text {
-  font-size: 0.88rem;
-  color: var(--muted2);
-  line-height: 1.8;
-  margin-bottom: 12px;
-}
-
-.score-formula {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px 20px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--accent2);
-  line-height: 2;
-  margin: 12px 0;
-}
-
-.weight-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.82rem;
-  margin: 12px 0;
-}
-
-.weight-table th {
-  text-align: left;
-  padding: 8px 12px;
-  background: var(--card);
-  color: var(--muted2);
-  font-weight: 500;
-  font-size: 0.72rem;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.weight-table td {
-  padding: 9px 12px;
-  border-top: 1px solid var(--border);
-  color: var(--text);
-}
-
-.weight-table td:last-child {
-  font-family: var(--font-mono);
-  color: var(--accent2);
-}
-
-.band-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--border);
-}
-
-.band-dot {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.band-range {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  min-width: 60px;
-  color: var(--muted2);
-}
-
-.band-label {
-  font-weight: 600;
-  font-size: 0.85rem;
-  min-width: 100px;
-}
-
-.band-action { font-size: 0.8rem; color: var(--muted2); }
-
-.roadmap-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.roadmap-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 16px;
-}
-
-.roadmap-card-title {
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: var(--accent2);
-}
-
-.roadmap-card-items {
-  list-style: none;
-  font-size: 0.78rem;
-  color: var(--muted2);
-  line-height: 2;
-}
-
-.roadmap-card-items li::before {
-  content: '→ ';
-  color: var(--accent);
-}
-
-/* ─── TOOL PAGE ─── */
-#tool-page {
-  display: none;
-  min-height: 100vh;
-  padding: 0;
-}
-
-/* topbar */
-.topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 28px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.topbar-logo {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-.topbar-logo span { color: var(--accent); }
-
-.topbar-spacer { flex: 1; }
-
-.topbar-btn {
-  padding: 7px 16px;
-  border-radius: 7px;
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid var(--border2);
-  background: transparent;
-  color: var(--muted2);
-  font-family: var(--font-body);
-}
-.topbar-btn:hover { border-color: var(--accent); color: var(--accent); }
-.topbar-btn.accent-btn {
-  background: var(--accent);
-  color: white;
-  border-color: var(--accent);
-}
-.topbar-btn.accent-btn:hover { background: #f07040; }
-
-/* demo badge */
-.demo-banner {
-  background: linear-gradient(90deg, rgba(232,98,42,0.12), rgba(240,160,69,0.08));
-  border-bottom: 1px solid rgba(232,98,42,0.2);
-  padding: 10px 28px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.82rem;
-  color: var(--muted2);
-}
-
-.demo-banner strong { color: var(--accent2); }
-
-.tool-inner {
-  padding: 28px;
-  max-width: 1180px;
-  margin: 0 auto;
-}
-
-/* walkthrough tooltip */
-.wt-tooltip {
-  position: fixed;
-  z-index: 200;
-  background: var(--card);
-  border: 1px solid var(--accent);
-  border-radius: 12px;
-  padding: 16px 20px;
-  max-width: 280px;
-  box-shadow: 0 0 0 4px rgba(232,98,42,0.1);
-  display: none;
-  animation: tooltipIn 0.25s ease;
-}
-
-@keyframes tooltipIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.wt-step-label {
-  font-size: 0.65rem;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--accent);
-  font-family: var(--font-mono);
-  margin-bottom: 6px;
-}
-
-.wt-title {
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.wt-text {
-  font-size: 0.8rem;
-  color: var(--muted2);
-  line-height: 1.6;
-  margin-bottom: 12px;
-}
-
-.wt-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.wt-dots { display: flex; gap: 5px; }
-.wt-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--border2);
-  transition: background 0.2s;
-}
-.wt-dot.active { background: var(--accent); }
-
-.wt-btns { display: flex; gap: 6px; }
-.wt-btn {
-  padding: 5px 12px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  cursor: pointer;
-  border: 1px solid var(--border2);
-  background: transparent;
-  color: var(--muted2);
-  transition: all 0.2s;
-}
-.wt-btn.next { background: var(--accent); color: white; border-color: var(--accent); }
-
-/* highlight ring */
-.wt-highlight {
-  outline: 2px solid var(--accent) !important;
-  outline-offset: 4px !important;
-  border-radius: 8px;
-  transition: outline 0.3s;
-}
-
-/* layout */
-.layout {
-  display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 24px;
-}
-
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-}
-
-.panel-title {
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--muted);
-  text-transform: uppercase;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.panel-title::before {
-  content: '';
-  width: 4px; height: 14px;
-  background: var(--accent);
-  border-radius: 2px;
-}
-
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-.field { display: flex; flex-direction: column; gap: 6px; }
-
-label {
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.8px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-input, select {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 0.88rem;
-  padding: 10px 12px;
-  outline: none;
-  transition: border-color 0.2s;
-  width: 100%;
-}
-
-input:focus, select:focus { border-color: var(--accent); }
-select option { background: var(--card); }
-
-.visit-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 18px;
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 14px;
-}
-
-.visit-card::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 3px;
-}
-
-.visit-card:nth-child(1)::before { background: var(--muted); }
-.visit-card:nth-child(2)::before { background: var(--accent2); }
-.visit-card:nth-child(3)::before { background: var(--accent); }
-
-.visit-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.visit-label {
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.visit-badge {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(255,255,255,0.04);
-  color: var(--muted);
-  border: 1px solid var(--border);
-}
-
-.visit-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.visit-fields .span2 { grid-column: span 2; }
-
-.slider-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-input[type="range"] {
-  -webkit-appearance: none;
-  flex: 1;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-  padding: 0;
-  border: none;
-  cursor: pointer;
-}
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px; height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-  cursor: pointer;
-}
-
-.slider-val {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  min-width: 24px;
-  text-align: right;
-  color: var(--accent2);
-}
-
-.check-group { display: flex; flex-wrap: wrap; gap: 6px; }
-.check-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  font-size: 0.78rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 5px 10px;
-  transition: all 0.15s;
-  user-select: none;
-}
-.check-item:hover { border-color: var(--accent2); }
-.check-item input { display: none; }
-.check-item.checked { background: rgba(232,98,42,0.1); border-color: var(--accent); color: var(--accent); }
-
-.calc-btn {
-  width: 100%;
-  padding: 15px;
-  margin-top: 16px;
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-  cursor: pointer;
-  transition: all 0.2s;
-  clip-path: polygon(0 0, 96% 0, 100% 20%, 100% 100%, 4% 100%, 0 80%);
-}
-.calc-btn:hover { background: #f07040; transform: translateY(-1px); }
-
-/* score panel */
-.score-ring {
-  width: 150px; height: 150px;
-  margin: 0 auto 14px;
-  position: relative;
-}
-.score-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
-.score-ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
-.score-ring-fill {
-  fill: none; stroke-width: 8; stroke-linecap: round;
-  stroke-dasharray: 408; stroke-dashoffset: 408;
-  transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1), stroke 0.5s;
-}
-.score-center {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-}
-.score-num {
-  font-family: var(--font-display);
-  font-size: 2.8rem;
-  font-weight: 800;
-  line-height: 1;
-  transition: color 0.5s;
-}
-.score-max { font-size: 0.72rem; color: var(--muted); font-family: var(--font-mono); }
-.score-display { text-align: center; margin-bottom: 20px; }
-.score-label {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-  margin-bottom: 4px;
-}
-.score-desc { font-size: 0.78rem; color: var(--muted2); line-height: 1.5; padding: 0 8px; }
-
-.breakdown { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
-.breakdown-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; }
-.breakdown-label { flex: 1; color: var(--muted2); font-size: 0.76rem; }
-.breakdown-bar-wrap { width: 70px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-.breakdown-bar { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.8s ease; width: 0%; }
-.breakdown-val { font-family: var(--font-mono); font-size: 0.74rem; min-width: 28px; text-align: right; }
-
-.action-box {
-  margin-top: 18px;
-  padding: 14px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  font-size: 0.8rem;
-  line-height: 1.6;
-  display: none;
-}
-.action-title {
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: var(--accent2);
-}
-
-.risk-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.risk-tag {
-  font-size: 0.68rem;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  background: rgba(232,98,42,0.1);
-  color: var(--accent);
-  border: 1px solid rgba(232,98,42,0.2);
-}
-
-.placeholder-msg {
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.82rem;
-  padding: 36px 0;
-  font-style: italic;
-  line-height: 1.8;
-}
-
-/* demo scenario picker */
-.demo-scenarios {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.scenario-btn {
-  width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 14px;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-  font-family: var(--font-body);
-}
-.scenario-btn:hover { border-color: var(--accent); background: rgba(232,98,42,0.05); }
-.scenario-icon { font-size: 1.1rem; }
-.scenario-title { font-size: 0.82rem; font-weight: 500; }
-.scenario-sub { font-size: 0.72rem; color: var(--muted2); }
-
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; }
-  .field-row { grid-template-columns: 1fr; }
-  .how-strip { grid-template-columns: 1fr 1fr; }
-  .roadmap-grid { grid-template-columns: 1fr; }
+  --bg:#08090d; --surface:#0f1118; --card:#161a26; --border:#1f2538; --border2:#2a3050;
+  --accent:#e8622a; --accent2:#f0a045; --blue:#4a9eff; --green:#2ecc71; --red:#e74c3c;
+  --text:#dde2f0; --muted:#5a6080; --muted2:#8891b0;
+  --low:#2ecc71; --medium:#f0a045; --high:#e8622a; --critical:#e74c3c;
+  --font-display:'Syne',sans-serif; --font-body:'DM Sans',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden;}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+#landing.active{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+/* ── LANDING ── */
+#landing{
+  padding:40px 24px;text-align:center;position:relative;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(232,98,42,.15) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%,rgba(74,158,255,.06) 0%,transparent 50%),var(--bg);
+}
+#landing::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black 0%,transparent 80%);
+}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(232,98,42,.12);border:1px solid rgba(232,98,42,.3);border-radius:100px;padding:6px 16px;font-size:.72rem;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:28px;animation:fadeUp .6s ease both;}
+.badge::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+h1.hero{font-family:var(--font-display);font-size:clamp(2.8rem,8vw,5.5rem);font-weight:800;line-height:1.05;letter-spacing:-1px;margin-bottom:20px;animation:fadeUp .6s .1s ease both;}
+h1.hero span{color:var(--accent);}
+.hero-sub{font-size:clamp(1rem,2.5vw,1.2rem);color:var(--muted2);max-width:560px;line-height:1.7;font-weight:300;margin-bottom:40px;animation:fadeUp .6s .2s ease both;}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .3s ease both;}
+.btn-primary{padding:14px 32px;background:var(--accent);color:white;border:none;border-radius:10px;font-family:var(--font-display);font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;clip-path:polygon(0 0,93% 0,100% 18%,100% 100%,7% 100%,0 82%);}
+.btn-primary:hover{background:#f07040;transform:translateY(-2px);}
+.btn-ghost{padding:14px 28px;background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:10px;font-family:var(--font-body);font-size:.95rem;cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.stats-row{display:flex;gap:40px;margin-top:64px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .4s ease both;}
+.stat-num{font-family:var(--font-display);font-size:2.2rem;font-weight:800;color:var(--accent);line-height:1;display:block;}
+.stat-label{font-size:.75rem;color:var(--muted);letter-spacing:.5px;margin-top:4px;display:block;}
+.features-strip{display:flex;gap:16px;margin-top:56px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .5s ease both;}
+.feature-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-size:.82rem;color:var(--muted2);}
+.feature-pill .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:var(--font-display);font-size:1.15rem;font-weight:800;letter-spacing:-.5px;}
+.topbar-logo span{color:var(--accent);}
+.topbar-spacer{flex:1;}
+.topbar-nav{display:flex;gap:4px;}
+.nav-btn{padding:7px 14px;border-radius:7px;font-size:.82rem;cursor:pointer;transition:all .2s;border:1px solid transparent;background:transparent;color:var(--muted2);font-family:var(--font-body);}
+.nav-btn:hover,.nav-btn.active{background:var(--card);color:var(--text);border-color:var(--border);}
+.nav-btn.accent{background:var(--accent);color:white;border-color:var(--accent);}
+.nav-btn.accent:hover{background:#f07040;}
+
+/* ── DEMO BANNER ── */
+.demo-banner{background:linear-gradient(90deg,rgba(232,98,42,.12),rgba(240,160,69,.08));border-bottom:1px solid rgba(232,98,42,.2);padding:10px 28px;display:flex;align-items:center;gap:12px;font-size:.82rem;color:var(--muted2);}
+.demo-banner strong{color:var(--accent2);}
+.db-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0;}
+.db-dot.offline{background:var(--muted);animation:none;}
+
+/* ── LAYOUT ── */
+.tool-inner{padding:24px;max-width:1180px;margin:0 auto;}
+.two-col{display:grid;grid-template-columns:1fr 360px;gap:24px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.panel-title{font-family:var(--font-display);font-size:.82rem;font-weight:700;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.panel-title::before{content:'';width:4px;height:14px;background:var(--accent);border-radius:2px;}
+
+/* ── FORMS ── */
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+label{font-size:.7rem;font-weight:500;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;}
+input,select,textarea{background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:.88rem;padding:10px 12px;outline:none;transition:border-color .2s;width:100%;}
+input:focus,select:focus{border-color:var(--accent);}
+select option{background:var(--card);}
+
+/* ── VISIT CARDS ── */
+.visit-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden;margin-bottom:12px;}
+.visit-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.visit-card:nth-child(1)::before{background:var(--muted);}
+.visit-card:nth-child(2)::before{background:var(--accent2);}
+.visit-card:nth-child(3)::before{background:var(--accent);}
+.visit-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.visit-label{font-family:var(--font-display);font-size:.85rem;font-weight:700;}
+.visit-badge{font-family:var(--font-mono);font-size:.65rem;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--border);}
+.visit-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.span2{grid-column:span 2;}
+.slider-row{display:flex;align-items:center;gap:10px;}
+input[type=range]{-webkit-appearance:none;flex:1;height:4px;border-radius:2px;background:var(--border);padding:0;border:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;}
+.slider-val{font-family:var(--font-mono);font-size:.82rem;min-width:24px;text-align:right;color:var(--accent2);}
+.check-group{display:flex;flex-wrap:wrap;gap:6px;}
+.check-item{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.78rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px;transition:all .15s;user-select:none;}
+.check-item input{display:none;}
+.check-item.checked{background:rgba(232,98,42,.1);border-color:var(--accent);color:var(--accent);}
+
+/* ── BUTTONS ── */
+.calc-btn{width:100%;padding:14px;margin-top:14px;background:var(--accent);color:white;border:none;border-radius:10px;font-family:var(--font-display);font-size:1.1rem;font-weight:800;letter-spacing:2px;cursor:pointer;transition:all .2s;clip-path:polygon(0 0,96% 0,100% 20%,100% 100%,4% 100%,0 80%);}
+.calc-btn:hover{background:#f07040;transform:translateY(-1px);}
+.calc-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* ── SCORE ── */
+.score-ring{width:148px;height:148px;margin:0 auto 12px;position:relative;}
+.score-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.score-ring-bg{fill:none;stroke:var(--border);stroke-width:8;}
+.score-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:408;stroke-dashoffset:408;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1),stroke .5s;}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-num{font-family:var(--font-display);font-size:2.6rem;font-weight:800;line-height:1;transition:color .5s;}
+.score-max{font-size:.7rem;color:var(--muted);font-family:var(--font-mono);}
+.score-display{text-align:center;margin-bottom:18px;}
+.score-label{font-family:var(--font-display);font-size:1.2rem;font-weight:800;letter-spacing:2px;margin-bottom:4px;}
+.score-desc{font-size:.77rem;color:var(--muted2);line-height:1.5;padding:0 8px;}
+.breakdown{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.breakdown-item{display:flex;align-items:center;gap:8px;}
+.breakdown-label{flex:1;color:var(--muted2);font-size:.75rem;}
+.breakdown-bar-wrap{width:70px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.breakdown-bar{height:100%;border-radius:2px;background:var(--accent);transition:width .8s ease;width:0%;}
+.breakdown-val{font-family:var(--font-mono);font-size:.73rem;min-width:26px;text-align:right;}
+.action-box{margin-top:16px;padding:13px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:.8rem;line-height:1.6;display:none;}
+.action-title{font-family:var(--font-display);font-size:.84rem;font-weight:700;margin-bottom:5px;color:var(--accent2);}
+.risk-flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.risk-tag{font-size:.68rem;padding:3px 8px;border-radius:4px;font-family:var(--font-mono);background:rgba(232,98,42,.1);color:var(--accent);border:1px solid rgba(232,98,42,.2);}
+.placeholder-msg{text-align:center;color:var(--muted);font-size:.82rem;padding:36px 0;font-style:italic;line-height:1.8;}
+
+/* ── SAVE STATUS ── */
+.save-status{display:flex;align-items:center;gap:8px;font-size:.78rem;margin-top:10px;padding:8px 12px;border-radius:7px;border:1px solid var(--border);background:var(--card);display:none;}
+.save-status.saving{border-color:var(--accent2);color:var(--accent2);}
+.save-status.saved{border-color:var(--green);color:var(--green);}
+.save-status.error{border-color:var(--red);color:var(--red);}
+
+/* ── SCENARIOS ── */
+.scenario-btn{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:left;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;color:var(--text);font-family:var(--font-body);margin-bottom:8px;}
+.scenario-btn:hover{border-color:var(--accent);background:rgba(232,98,42,.05);}
+.scenario-icon{font-size:1.1rem;}
+.scenario-title{font-size:.82rem;font-weight:500;}
+.scenario-sub{font-size:.72rem;color:var(--muted2);}
+
+/* ── DASHBOARD ── */
+.dash-inner{padding:24px;max-width:1180px;margin:0 auto;}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.kpi-val{font-family:var(--font-display);font-size:2rem;font-weight:800;line-height:1;margin-bottom:4px;}
+.kpi-label{font-size:.75rem;color:var(--muted2);letter-spacing:.5px;}
+.kpi-change{font-size:.72rem;margin-top:6px;font-family:var(--font-mono);}
+.kpi-change.up{color:var(--red);}
+.kpi-change.down{color:var(--green);}
+.charts-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:24px;}
+.chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.chart-title{font-family:var(--font-display);font-size:.82rem;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;}
+.table-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.risk-table{width:100%;border-collapse:collapse;font-size:.82rem;}
+.risk-table th{text-align:left;padding:8px 10px;color:var(--muted);font-size:.7rem;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+.risk-table td{padding:10px;border-bottom:1px solid var(--border);color:var(--text);}
+.risk-table tr:last-child td{border-bottom:none;}
+.risk-table tr:hover td{background:rgba(255,255,255,.02);}
+.score-pill{display:inline-block;padding:2px 10px;border-radius:100px;font-family:var(--font-mono);font-size:.72rem;font-weight:500;}
+.pill-low{background:rgba(46,204,113,.1);color:var(--low);}
+.pill-medium{background:rgba(240,160,69,.1);color:var(--medium);}
+.pill-high{background:rgba(232,98,42,.1);color:var(--high);}
+.pill-critical{background:rgba(231,76,60,.1);color:var(--critical);}
+.empty-state{text-align:center;padding:40px;color:var(--muted);font-size:.85rem;font-style:italic;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;animation:modalIn .3s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{padding:24px 28px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);}
+.modal-title{font-family:var(--font-display);font-size:1.3rem;font-weight:800;}
+.modal-close{background:none;border:1px solid var(--border2);color:var(--muted2);width:32px;height:32px;border-radius:7px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{border-color:var(--accent);color:var(--accent);}
+.modal-body{padding:24px 28px;}
+.modal-section{margin-bottom:28px;}
+.modal-section-title{font-family:var(--font-display);font-size:.95rem;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.modal-section-title::before{content:'';width:4px;height:14px;background:var(--accent);border-radius:2px;}
+.modal-text{font-size:.86rem;color:var(--muted2);line-height:1.8;margin-bottom:10px;}
+.score-formula{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 18px;font-family:var(--font-mono);font-size:.76rem;color:var(--accent2);line-height:2;margin:10px 0;}
+.weight-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:10px 0;}
+.weight-table th{text-align:left;padding:7px 10px;background:var(--card);color:var(--muted2);font-weight:500;font-size:.7rem;letter-spacing:.5px;text-transform:uppercase;}
+.weight-table td{padding:8px 10px;border-top:1px solid var(--border);color:var(--text);}
+.weight-table td:last-child{font-family:var(--font-mono);color:var(--accent2);}
+.band-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--border);}
+.band-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.band-range{font-family:var(--font-mono);font-size:.78rem;min-width:58px;color:var(--muted2);}
+.band-label{font-weight:600;font-size:.84rem;min-width:98px;}
+.band-action{font-size:.78rem;color:var(--muted2);}
+.roadmap-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.roadmap-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:13px 15px;}
+.roadmap-card-title{font-family:var(--font-display);font-size:.83rem;font-weight:700;margin-bottom:6px;color:var(--accent2);}
+.roadmap-card-items{list-style:none;font-size:.77rem;color:var(--muted2);line-height:2;}
+.roadmap-card-items li::before{content:'→ ';color:var(--accent);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:.84rem;z-index:2000;display:none;animation:toastIn .3s ease;}
+.toast.show{display:flex;align-items:center;gap:10px;}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LOADING ── */
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:900px){
+  .two-col,.charts-row,.dash-grid{grid-template-columns:1fr;}
+  .field-row{grid-template-columns:1fr;}
+  .roadmap-grid{grid-template-columns:1fr;}
 }
 </style>
 </head>
 <body>
 
-<!-- ─── LANDING PAGE ─── -->
-<section id="landing">
-  <div class="landing-badge">Automobile Service Intelligence</div>
-
+<!-- ── LANDING ── -->
+<section id="landing" class="page active">
+  <div class="badge">Automobile Service Intelligence</div>
   <h1 class="hero">Know Before They<br><span>Escalate.</span></h1>
-
-  <p class="hero-sub">
-    EscalateIQ predicts customer complaint risk before they walk in — 
-    based on their last 3 service visits. Built for Bajaj, Honda, Maruti 
-    authorized service centers.
-  </p>
-
+  <p class="hero-sub">EscalateIQ predicts customer complaint risk before they walk in — based on their last 3 service visits. Built for Bajaj, Honda, Maruti authorized service centers.</p>
   <div class="hero-ctas">
-    <button class="btn-primary" onclick="openTool()">▶ Try Live Demo</button>
-    <button class="btn-ghost" onclick="openHowItWorks()">How it works →</button>
+    <button class="btn-primary" onclick="showPage('tool')">▶ Try Live Demo</button>
+    <button class="btn-ghost" onclick="showPage('dashboard')">📊 View Dashboard</button>
+    <button class="btn-ghost" onclick="openModal('howModal')">How it works →</button>
   </div>
-
   <div class="stats-row">
-    <div class="stat">
-      <span class="stat-num">67%</span>
-      <span class="stat-label">Escalations are preventable<br>with early signals</span>
-    </div>
-    <div class="stat">
-      <span class="stat-num">3×</span>
-      <span class="stat-label">More likely to escalate<br>after 2 unresolved visits</span>
-    </div>
-    <div class="stat">
-      <span class="stat-num">₹18K</span>
-      <span class="stat-label">Avg cost of one<br>consumer forum complaint</span>
-    </div>
+    <div class="stat"><span class="stat-num">67%</span><span class="stat-label">Escalations preventable<br>with early signals</span></div>
+    <div class="stat"><span class="stat-num">3×</span><span class="stat-label">More likely to escalate<br>after 2 unresolved visits</span></div>
+    <div class="stat"><span class="stat-num">₹18K</span><span class="stat-label">Avg cost of one<br>consumer forum complaint</span></div>
   </div>
-
   <div class="features-strip">
-    <div class="feature-pill"><span class="dot" style="background:var(--green)"></span>No app install required</div>
-    <div class="feature-pill"><span class="dot" style="background:var(--blue)"></span>Works offline, any device</div>
+    <div class="feature-pill"><span class="dot" style="background:var(--green)"></span>Live database — scores saved</div>
+    <div class="feature-pill"><span class="dot" style="background:var(--blue)"></span>Real-time analytics dashboard</div>
     <div class="feature-pill"><span class="dot" style="background:var(--accent2)"></span>API-ready for CRM/DMS</div>
     <div class="feature-pill"><span class="dot" style="background:var(--accent)"></span>Built for Indian service ops</div>
   </div>
-
-  <div class="how-strip">
-    <div class="how-step">
-      <span class="how-num">01</span>
-      <div class="how-title">Log 3 visits</div>
-      <div class="how-desc">Enter resolution, sentiment, rating per visit</div>
-    </div>
-    <div class="how-step">
-      <span class="how-num">02</span>
-      <div class="how-title">Score computed</div>
-      <div class="how-desc">Weighted algorithm flags risk instantly</div>
-    </div>
-    <div class="how-step">
-      <span class="how-num">03</span>
-      <div class="how-title">Risk band shown</div>
-      <div class="how-desc">Low / Moderate / High / Critical</div>
-    </div>
-    <div class="how-step">
-      <span class="how-num">04</span>
-      <div class="how-title">Agent acts</div>
-      <div class="how-desc">Prioritize, escalate, or offer goodwill</div>
-    </div>
-  </div>
 </section>
 
-<!-- ─── TOOL PAGE ─── -->
-<section id="tool-page">
+<!-- ── TOOL PAGE ── -->
+<section id="tool" class="page">
   <div class="topbar">
     <div class="topbar-logo">Escalate<span>IQ</span></div>
     <div class="topbar-spacer"></div>
-    <button class="topbar-btn" onclick="startWalkthrough()">▶ Walkthrough</button>
-    <button class="topbar-btn" onclick="openHowItWorks()">How it works</button>
-    <button class="topbar-btn accent-btn" onclick="goBack()">← Back to home</button>
+    <div class="topbar-nav">
+      <button class="nav-btn" onclick="showPage('landing')">Home</button>
+      <button class="nav-btn active" onclick="showPage('tool')">Score Tool</button>
+      <button class="nav-btn" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="openModal('howModal')">How it works</button>
+    </div>
   </div>
-
   <div class="demo-banner">
-    <strong>Demo Mode</strong> — This is a working prototype. In production, customer history auto-loads from your DMS/CRM. &nbsp;|&nbsp; Try a <strong>preset scenario</strong> below to see it in action.
+    <div class="db-dot" id="dbDot"></div>
+    <span id="dbStatus">Connecting to database...</span>
+    &nbsp;|&nbsp; Scores are <strong>saved live</strong> to database &nbsp;|&nbsp; Try a preset scenario below
   </div>
-
   <div class="tool-inner">
-    <div class="layout">
-
-      <!-- LEFT -->
+    <div class="two-col">
       <div>
-        <!-- Preset scenarios -->
-        <div class="panel" style="margin-bottom:20px" id="scenario-panel">
+        <!-- Scenarios -->
+        <div class="panel" style="margin-bottom:18px">
           <div class="panel-title">Quick Demo Scenarios</div>
-          <div class="demo-scenarios">
-            <button class="scenario-btn" onclick="loadScenario('angry')">
-              <span class="scenario-icon">🔴</span>
-              <div>
-                <div class="scenario-title">Repeat Complainant — Rajesh Kumar</div>
-                <div class="scenario-sub">3 visits, same issue unresolved, filed complaint last visit</div>
-              </div>
-            </button>
-            <button class="scenario-btn" onclick="loadScenario('moderate')">
-              <span class="scenario-icon">🟡</span>
-              <div>
-                <div class="scenario-title">Mildly Frustrated — Sunita Mehta</div>
-                <div class="scenario-sub">2nd visit same issue, neutral last time, no escalation yet</div>
-              </div>
-            </button>
-            <button class="scenario-btn" onclick="loadScenario('happy')">
-              <span class="scenario-icon">🟢</span>
-              <div>
-                <div class="scenario-title">Loyal Customer — Vikram Singh</div>
-                <div class="scenario-sub">3 smooth visits, fully resolved each time, high satisfaction</div>
-              </div>
-            </button>
-          </div>
+          <button class="scenario-btn" onclick="loadScenario('angry')"><span class="scenario-icon">🔴</span><div><div class="scenario-title">Repeat Complainant — Rajesh Kumar</div><div class="scenario-sub">3 visits, same issue unresolved, complaint filed</div></div></button>
+          <button class="scenario-btn" onclick="loadScenario('moderate')"><span class="scenario-icon">🟡</span><div><div class="scenario-title">Mildly Frustrated — Sunita Mehta</div><div class="scenario-sub">2nd visit same issue, neutral sentiment</div></div></button>
+          <button class="scenario-btn" onclick="loadScenario('happy')"><span class="scenario-icon">🟢</span><div><div class="scenario-title">Loyal Customer — Vikram Singh</div><div class="scenario-sub">3 smooth visits, fully resolved each time</div></div></button>
         </div>
-
-        <!-- Customer info -->
-        <div class="panel" style="margin-bottom:20px" id="cust-panel">
+        <!-- Customer Info -->
+        <div class="panel" style="margin-bottom:18px">
           <div class="panel-title">Customer Info</div>
           <div class="field-row">
-            <div class="field">
-              <label>Customer Name</label>
-              <input type="text" id="custName" placeholder="e.g. Rajesh Kumar">
-            </div>
-            <div class="field">
-              <label>Vehicle / Product</label>
-              <input type="text" id="custProd" placeholder="e.g. Bajaj Pulsar 150">
-            </div>
+            <div class="field"><label>Customer Name</label><input type="text" id="custName" placeholder="e.g. Rajesh Kumar"></div>
+            <div class="field"><label>Vehicle / Product</label><input type="text" id="custProd" placeholder="e.g. Bajaj Pulsar 150"></div>
           </div>
           <div class="field-row">
-            <div class="field">
-              <label>Visit Reason Today</label>
+            <div class="field"><label>Visit Reason Today</label>
               <select id="serviceType">
                 <option value="">Select...</option>
-                <option>Warranty Repair</option>
-                <option>Paid Repair</option>
-                <option>Recurring Complaint</option>
-                <option>Scheduled Service</option>
-                <option>Part Replacement</option>
+                <option>Warranty Repair</option><option>Paid Repair</option>
+                <option>Recurring Complaint</option><option>Scheduled Service</option><option>Part Replacement</option>
               </select>
             </div>
-            <div class="field">
-              <label>Service Advisor</label>
-              <input type="text" id="advisor" placeholder="e.g. Ankit Sharma">
-            </div>
+            <div class="field"><label>Service Advisor</label><input type="text" id="advisor" placeholder="e.g. Ankit Sharma"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Service Center</label><input type="text" id="center" placeholder="e.g. Bajaj Faridabad"></div>
+            <div class="field"><label>Phone (optional)</label><input type="text" id="phone" placeholder="e.g. 9810012345"></div>
           </div>
         </div>
-
         <!-- Visits -->
-        <div class="panel" id="visits-panel">
+        <div class="panel">
           <div class="panel-title">Previous 3 Visits</div>
           <div id="visitsGrid"></div>
-          <button class="calc-btn" id="calc-btn" onclick="calculateScore()">⚡ CALCULATE ESCALATION SCORE</button>
+          <button class="calc-btn" id="calcBtn" onclick="calculateAndSave()">⚡ CALCULATE + SAVE SCORE</button>
+          <div class="save-status" id="saveStatus"><div class="spinner"></div><span id="saveMsg">Saving to database...</span></div>
         </div>
       </div>
-
-      <!-- RIGHT -->
+      <!-- Score Panel -->
       <div>
-        <div class="panel" style="position:sticky;top:70px" id="score-panel">
+        <div class="panel" style="position:sticky;top:70px">
           <div class="panel-title">Risk Score</div>
-
-          <div id="placeholderMsg" class="placeholder-msg">
-            Select a demo scenario or fill<br>in visit details, then calculate.
-          </div>
-
+          <div id="placeholderMsg" class="placeholder-msg">Select a scenario or fill in visit details,<br>then click Calculate + Save.</div>
           <div id="scoreContent" style="display:none">
             <div class="score-display">
               <div class="score-ring">
-                <svg viewBox="0 0 150 150">
-                  <circle class="score-ring-bg" cx="75" cy="75" r="65"/>
-                  <circle class="score-ring-fill" id="ringFill" cx="75" cy="75" r="65"/>
-                </svg>
-                <div class="score-center">
-                  <div class="score-num" id="scoreNum">0</div>
-                  <div class="score-max">/ 100</div>
-                </div>
+                <svg viewBox="0 0 148 148"><circle class="score-ring-bg" cx="74" cy="74" r="65"/><circle class="score-ring-fill" id="ringFill" cx="74" cy="74" r="65"/></svg>
+                <div class="score-center"><div class="score-num" id="scoreNum">0</div><div class="score-max">/ 100</div></div>
               </div>
               <div class="score-label" id="scoreLabel">—</div>
               <div class="score-desc" id="scoreDesc"></div>
             </div>
-
             <div class="breakdown" id="breakdown"></div>
-
             <div class="action-box" id="actionBox">
               <div class="action-title">⚑ Recommended Action</div>
               <div id="actionText"></div>
@@ -1106,143 +327,198 @@ input[type="range"]::-webkit-slider-thumb {
   </div>
 </section>
 
-<!-- ─── HOW IT WORKS MODAL ─── -->
+<!-- ── DASHBOARD ── -->
+<section id="dashboard" class="page">
+  <div class="topbar">
+    <div class="topbar-logo">Escalate<span>IQ</span></div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-nav">
+      <button class="nav-btn" onclick="showPage('landing')">Home</button>
+      <button class="nav-btn" onclick="showPage('tool')">Score Tool</button>
+      <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="openModal('howModal')">How it works</button>
+    </div>
+  </div>
+  <div class="dash-inner">
+    <!-- KPIs -->
+    <div class="dash-grid" id="kpiGrid">
+      <div class="kpi-card"><div class="kpi-val" id="kpiTotal" style="color:var(--blue)">—</div><div class="kpi-label">Total Scores Computed</div><div class="kpi-change" id="kpiTotalSub"></div></div>
+      <div class="kpi-card"><div class="kpi-val" id="kpiCritical" style="color:var(--critical)">—</div><div class="kpi-label">Critical Risk Customers</div><div class="kpi-change up" id="kpiCriticalSub"></div></div>
+      <div class="kpi-card"><div class="kpi-val" id="kpiAvg" style="color:var(--accent2)">—</div><div class="kpi-label">Average Escalation Score</div><div class="kpi-change" id="kpiAvgSub"></div></div>
+      <div class="kpi-card"><div class="kpi-val" id="kpiSaved" style="color:var(--green)">—</div><div class="kpi-label">Est. Cost Saved (₹)</div><div class="kpi-change down" id="kpiSavedSub"></div></div>
+    </div>
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-panel">
+        <div class="chart-title">Score Distribution</div>
+        <canvas id="scoreDistChart" height="200"></canvas>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-title">Risk Band Breakdown</div>
+        <canvas id="riskBandChart" height="200"></canvas>
+      </div>
+    </div>
+    <!-- Recent scores table -->
+    <div class="table-panel">
+      <div class="chart-title">Recent Customer Scores</div>
+      <div id="tableBody"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS MODAL ── -->
 <div class="modal-overlay" id="howModal">
   <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">How EscalateIQ Works</div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
+    <div class="modal-header"><div class="modal-title">How EscalateIQ Works</div><button class="modal-close" onclick="closeModal('howModal')">✕</button></div>
     <div class="modal-body">
-
       <div class="modal-section">
-        <div class="modal-section-title">The Problem We're Solving</div>
-        <p class="modal-text">
-          In Indian automobile service centers, an unhappy customer rarely complains on the spot. 
-          They come back 2-3 times with the same issue, get frustrated silently, then either post a Google review, 
-          escalate to the brand's national helpline, or file a consumer forum complaint — costing the dealership ₹15,000–₹50,000 in resolution + brand damage.
-        </p>
-        <p class="modal-text">
-          <strong style="color:var(--accent2)">EscalateIQ detects this pattern before the 3rd visit becomes a crisis.</strong>
-        </p>
+        <div class="modal-section-title">The Problem</div>
+        <p class="modal-text">In Indian automobile service centers, unhappy customers rarely complain on the spot. They return 2–3 times with the same issue, get silently frustrated, then escalate to brand helplines or consumer forums — costing dealerships ₹15,000–₹50,000 per case.</p>
+        <p class="modal-text"><strong style="color:var(--accent2)">EscalateIQ detects this pattern before it becomes a crisis.</strong></p>
       </div>
-
       <div class="modal-section">
-        <div class="modal-section-title">The Scoring Algorithm</div>
-        <p class="modal-text">Each visit is scored on 5 parameters, then weighted by recency — because what happened last month matters more than 3 months ago.</p>
+        <div class="modal-section-title">The Algorithm</div>
         <div class="score-formula">
 Score = Σ ( Visit_Weight × Component_Score )
-<br><br>
-Visit weights:
-  Oldest visit   →  20%
-  Middle visit   →  30%
-  Most recent    →  50%
-<br><br>
-Components (per visit):
-  Resolution quality    →  20% of visit score
-  Customer sentiment    →  25%
-  Satisfaction rating   →  20%
-  Escalation history    →  15%
-  Issue flag density    →  20%
-        </div>
-      </div>
 
+Visit weights:  Oldest → 20%  |  Middle → 30%  |  Most Recent → 50%
+
+Components per visit:
+  Resolution quality   → 20%
+  Customer sentiment   → 25%
+  Satisfaction rating  → 20%
+  Escalation history   → 15%
+  Issue flag density   → 20%</div>
+      </div>
       <div class="modal-section">
-        <div class="modal-section-title">The 5 Scoring Parameters</div>
+        <div class="modal-section-title">5 Scoring Parameters</div>
         <table class="weight-table">
           <tr><th>Parameter</th><th>What it measures</th><th>Max pts</th></tr>
           <tr><td>Resolution Status</td><td>Was the issue actually fixed?</td><td>10</td></tr>
-          <tr><td>Customer Sentiment</td><td>Their mood: satisfied → angry</td><td>10</td></tr>
-          <tr><td>Satisfaction Rating</td><td>1–10 rating (inverted: low = high risk)</td><td>10</td></tr>
-          <tr><td>Escalation History</td><td>Did they request supervisor / file complaint?</td><td>10</td></tr>
-          <tr><td>Issue Flags</td><td>Same issue recurring, cost dispute, long wait, etc.</td><td>20</td></tr>
+          <tr><td>Customer Sentiment</td><td>Satisfied → Angry</td><td>10</td></tr>
+          <tr><td>Satisfaction Rating</td><td>1–10 inverted (low = high risk)</td><td>10</td></tr>
+          <tr><td>Escalation History</td><td>Supervisor requested / complaint filed</td><td>10</td></tr>
+          <tr><td>Issue Flags</td><td>Same issue, cost dispute, long wait…</td><td>20</td></tr>
         </table>
       </div>
-
       <div class="modal-section">
-        <div class="modal-section-title">Risk Bands & Recommended Actions</div>
-        <div>
-          <div class="band-row">
-            <div class="band-dot" style="background:var(--low)"></div>
-            <div class="band-range">0 – 25</div>
-            <div class="band-label" style="color:var(--low)">Low Risk</div>
-            <div class="band-action">Standard service. Brief post-visit follow-up call.</div>
-          </div>
-          <div class="band-row">
-            <div class="band-dot" style="background:var(--medium)"></div>
-            <div class="band-range">26 – 50</div>
-            <div class="band-label" style="color:var(--medium)">Moderate</div>
-            <div class="band-action">Senior tech assignment. Proactive status updates.</div>
-          </div>
-          <div class="band-row">
-            <div class="band-dot" style="background:var(--high)"></div>
-            <div class="band-range">51 – 75</div>
-            <div class="band-label" style="color:var(--high)">High Risk</div>
-            <div class="band-action">Manager alert. Priority lane. Document everything.</div>
-          </div>
-          <div class="band-row">
-            <div class="band-dot" style="background:var(--critical)"></div>
-            <div class="band-range">76 – 100</div>
-            <div class="band-label" style="color:var(--critical)">Critical</div>
-            <div class="band-action">Service Head intervention. Goodwill offer. Brand escalation.</div>
-          </div>
-        </div>
+        <div class="modal-section-title">Risk Bands</div>
+        <div class="band-row"><div class="band-dot" style="background:var(--low)"></div><div class="band-range">0–25</div><div class="band-label" style="color:var(--low)">Low Risk</div><div class="band-action">Standard service. Follow-up SMS.</div></div>
+        <div class="band-row"><div class="band-dot" style="background:var(--medium)"></div><div class="band-range">26–50</div><div class="band-label" style="color:var(--medium)">Moderate</div><div class="band-action">Senior tech. Proactive updates.</div></div>
+        <div class="band-row"><div class="band-dot" style="background:var(--high)"></div><div class="band-range">51–75</div><div class="band-label" style="color:var(--high)">High Risk</div><div class="band-action">Manager alert. Priority lane.</div></div>
+        <div class="band-row"><div class="band-dot" style="background:var(--critical)"></div><div class="band-range">76–100</div><div class="band-label" style="color:var(--critical)">Critical</div><div class="band-action">Service Head. Goodwill offer.</div></div>
       </div>
-
       <div class="modal-section">
-        <div class="modal-section-title">Current Version vs. Production Roadmap</div>
+        <div class="modal-section-title">Tech Stack</div>
         <div class="roadmap-grid">
-          <div class="roadmap-card">
-            <div class="roadmap-card-title">This Demo (v1)</div>
-            <ul class="roadmap-card-items">
-              <li>Manual data entry</li>
-              <li>Rule-based scoring</li>
-              <li>Works offline, no server</li>
-              <li>Single service center</li>
-            </ul>
-          </div>
-          <div class="roadmap-card">
-            <div class="roadmap-card-title">Production (v2)</div>
-            <ul class="roadmap-card-items">
-              <li>Auto-fetch from DMS/CRM</li>
-              <li>ML model on real data</li>
-              <li>Multi-center dashboard</li>
-              <li>REST API + Zoho/Salesforce</li>
-            </ul>
-          </div>
+          <div class="roadmap-card"><div class="roadmap-card-title">Frontend</div><ul class="roadmap-card-items"><li>Vanilla HTML/CSS/JS</li><li>Chart.js for analytics</li><li>Hosted on GitHub Pages</li></ul></div>
+          <div class="roadmap-card"><div class="roadmap-card-title">Backend</div><ul class="roadmap-card-items"><li>Supabase (PostgreSQL)</li><li>Real-time data sync</li><li>REST API ready</li></ul></div>
         </div>
       </div>
-
     </div>
   </div>
 </div>
 
-<!-- ─── WALKTHROUGH TOOLTIP ─── -->
-<div class="wt-tooltip" id="wtTooltip">
-  <div class="wt-step-label" id="wtStepLabel"></div>
-  <div class="wt-title" id="wtTitle"></div>
-  <div class="wt-text" id="wtText"></div>
-  <div class="wt-controls">
-    <div class="wt-dots" id="wtDots"></div>
-    <div class="wt-btns">
-      <button class="wt-btn" id="wtPrev" onclick="wtMove(-1)">← Prev</button>
-      <button class="wt-btn next" id="wtNext" onclick="wtMove(1)">Next →</button>
-    </div>
-  </div>
-</div>
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
 
 <script>
-const ISSUE_TYPES = [
-  { id:'same', label:'Same Issue' },
-  { id:'wait', label:'Long Wait' },
-  { id:'staff', label:'Rude Staff' },
-  { id:'cost', label:'Cost Dispute' },
-  { id:'nofix', label:'Not Fixed' },
-  { id:'part', label:'Part Delay' },
-];
+// ── SUPABASE INIT ──
+const SUPABASE_URL = 'https://xrukdgyfzybuheocegik.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_LluiJuakHzOaA5166q1qkg_MlxPdZun';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+let dbConnected = false;
 
-const VISIT_LABELS = ['Oldest Visit', '2nd Recent Visit', 'Most Recent Visit'];
-const VISIT_AGES = ['3+ months ago', '1–2 months ago', 'Last 30 days'];
+async function initDB() {
+  try {
+    // Create table if not exists via RPC isn't possible directly,
+    // so we just test connection and handle gracefully
+    const { data, error } = await db.from('escalation_scores').select('count', { count: 'exact', head: true });
+    if (error && error.code === '42P01') {
+      // Table doesn't exist yet — show setup instructions
+      setDBStatus(false, 'Table setup needed — see console');
+      showToast('⚠️ Run SQL setup in Supabase — check instructions', 'warn');
+      console.log('%cRun this SQL in Supabase → SQL Editor:', 'color:orange;font-weight:bold');
+      console.log(`
+CREATE TABLE escalation_scores (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  created_at timestamptz DEFAULT now(),
+  customer_name text,
+  vehicle text,
+  service_type text,
+  advisor text,
+  service_center text,
+  phone text,
+  score integer,
+  risk_band text,
+  visit1_resolution integer,
+  visit1_sentiment integer,
+  visit1_satisfaction integer,
+  visit1_escalation integer,
+  visit2_resolution integer,
+  visit2_sentiment integer,
+  visit2_satisfaction integer,
+  visit2_escalation integer,
+  visit3_resolution integer,
+  visit3_sentiment integer,
+  visit3_satisfaction integer,
+  visit3_escalation integer,
+  flags jsonb
+);
+ALTER TABLE escalation_scores ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "allow_all" ON escalation_scores FOR ALL USING (true) WITH CHECK (true);
+      `);
+    } else if (error) {
+      setDBStatus(false, 'DB error: ' + error.message);
+    } else {
+      setDBStatus(true, 'Database connected — scores save live');
+      dbConnected = true;
+    }
+  } catch(e) {
+    setDBStatus(false, 'Could not reach database');
+  }
+}
+
+function setDBStatus(connected, msg) {
+  const dot = document.getElementById('dbDot');
+  const status = document.getElementById('dbStatus');
+  if (dot) dot.className = 'db-dot' + (connected ? '' : ' offline');
+  if (status) status.textContent = msg;
+}
+
+// ── PAGE SYSTEM ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'dashboard') loadDashboard();
+}
+
+// ── MODAL ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── TOAST ──
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icon = type === 'success' ? '✓' : type === 'warn' ? '⚠' : '✗';
+  const color = type === 'success' ? 'var(--green)' : type === 'warn' ? 'var(--accent2)' : 'var(--red)';
+  t.innerHTML = `<span style="color:${color};font-size:1rem">${icon}</span> ${msg}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── VISIT BUILDER ──
+const ISSUE_TYPES = [
+  {id:'same',label:'Same Issue'},{id:'wait',label:'Long Wait'},
+  {id:'staff',label:'Rude Staff'},{id:'cost',label:'Cost Dispute'},
+  {id:'nofix',label:'Not Fixed'},{id:'part',label:'Part Delay'}
+];
+const VISIT_LABELS = ['Oldest Visit','2nd Recent Visit','Most Recent Visit'];
+const VISIT_AGES = ['3+ months ago','1–2 months ago','Last 30 days'];
 
 function buildVisits() {
   const g = document.getElementById('visitsGrid');
@@ -1257,16 +533,14 @@ function buildVisits() {
         <div class="visit-badge">${VISIT_AGES[i]}</div>
       </div>
       <div class="visit-fields">
-        <div class="field">
-          <label>Resolution</label>
+        <div class="field"><label>Resolution</label>
           <select id="res_${i}">
             <option value="3">Fully Resolved</option>
             <option value="6">Partially Resolved</option>
             <option value="10">Unresolved</option>
           </select>
         </div>
-        <div class="field">
-          <label>Sentiment</label>
+        <div class="field"><label>Sentiment</label>
           <select id="sent_${i}">
             <option value="1">Satisfied</option>
             <option value="4">Neutral</option>
@@ -1274,33 +548,26 @@ function buildVisits() {
             <option value="10">Angry</option>
           </select>
         </div>
-        <div class="field">
-          <label>Satisfaction (1=low, 10=high)</label>
+        <div class="field"><label>Satisfaction (1=low)</label>
           <div class="slider-row">
             <input type="range" id="sat_${i}" min="1" max="10" value="7"
               oninput="document.getElementById('satVal_${i}').textContent=this.value">
             <span class="slider-val" id="satVal_${i}">7</span>
           </div>
         </div>
-        <div class="field">
-          <label>Escalation</label>
+        <div class="field"><label>Escalation</label>
           <select id="esc_${i}">
             <option value="0">No Escalation</option>
             <option value="5">Requested Supervisor</option>
             <option value="10">Complaint Filed</option>
           </select>
         </div>
-        <div class="field span2">
-          <label>Issue Flags</label>
+        <div class="field span2"><label>Issue Flags</label>
           <div class="check-group" id="flags_${i}">
-            ${ISSUE_TYPES.map(t=>`
-              <label class="check-item" onclick="toggleCheck(this)">
-                <input type="checkbox" value="${t.id}"> ${t.label}
-              </label>`).join('')}
+            ${ISSUE_TYPES.map(t=>`<label class="check-item" onclick="toggleCheck(this)"><input type="checkbox" value="${t.id}"> ${t.label}</label>`).join('')}
           </div>
         </div>
-      </div>
-    `;
+      </div>`;
     g.appendChild(c);
   }
 }
@@ -1310,32 +577,14 @@ function toggleCheck(el) {
   el.querySelector('input').checked = el.classList.contains('checked');
 }
 
-// Preset scenarios
+// ── SCENARIOS ──
 const SCENARIOS = {
-  angry: {
-    name: 'Rajesh Kumar', prod: 'Bajaj Pulsar 150', type: 'Recurring Complaint', advisor: 'Ankit Sharma',
-    visits: [
-      { res:'6', sent:'4', sat:5, esc:'0', flags:['same','wait'] },
-      { res:'10', sent:'7', sat:3, esc:'5', flags:['same','nofix','cost'] },
-      { res:'10', sent:'10', sat:1, esc:'10', flags:['same','nofix','staff','cost'] }
-    ]
-  },
-  moderate: {
-    name: 'Sunita Mehta', prod: 'Honda Activa 6G', type: 'Warranty Repair', advisor: 'Priya Nair',
-    visits: [
-      { res:'3', sent:'1', sat:8, esc:'0', flags:[] },
-      { res:'6', sent:'7', sat:4, esc:'0', flags:['same','wait'] },
-      { res:'6', sent:'4', sat:5, esc:'0', flags:['same'] }
-    ]
-  },
-  happy: {
-    name: 'Vikram Singh', prod: 'Hero Splendor Plus', type: 'Scheduled Service', advisor: 'Rahul Gupta',
-    visits: [
-      { res:'3', sent:'1', sat:9, esc:'0', flags:[] },
-      { res:'3', sent:'1', sat:8, esc:'0', flags:[] },
-      { res:'3', sent:'1', sat:9, esc:'0', flags:[] }
-    ]
-  }
+  angry: { name:'Rajesh Kumar', prod:'Bajaj Pulsar 150', type:'Recurring Complaint', advisor:'Ankit Sharma', center:'Bajaj Faridabad', phone:'',
+    visits:[{res:'6',sent:'4',sat:5,esc:'0',flags:['same','wait']},{res:'10',sent:'7',sat:3,esc:'5',flags:['same','nofix','cost']},{res:'10',sent:'10',sat:1,esc:'10',flags:['same','nofix','staff','cost']}]},
+  moderate:{ name:'Sunita Mehta', prod:'Honda Activa 6G', type:'Warranty Repair', advisor:'Priya Nair', center:'Honda Faridabad', phone:'',
+    visits:[{res:'3',sent:'1',sat:8,esc:'0',flags:[]},{res:'6',sent:'7',sat:4,esc:'0',flags:['same','wait']},{res:'6',sent:'4',sat:5,esc:'0',flags:['same']}]},
+  happy:{ name:'Vikram Singh', prod:'Hero Splendor Plus', type:'Scheduled Service', advisor:'Rahul Gupta', center:'Hero Faridabad', phone:'',
+    visits:[{res:'3',sent:'1',sat:9,esc:'0',flags:[]},{res:'3',sent:'1',sat:8,esc:'0',flags:[]},{res:'3',sent:'1',sat:9,esc:'0',flags:[]}]}
 };
 
 function loadScenario(key) {
@@ -1344,7 +593,9 @@ function loadScenario(key) {
   document.getElementById('custProd').value = s.prod;
   document.getElementById('serviceType').value = s.type;
   document.getElementById('advisor').value = s.advisor;
-  for (let i=0;i<3;i++) {
+  document.getElementById('center').value = s.center;
+  document.getElementById('phone').value = s.phone;
+  for (let i = 0; i < 3; i++) {
     const v = s.visits[i];
     document.getElementById(`res_${i}`).value = v.res;
     document.getElementById(`sent_${i}`).value = v.sent;
@@ -1353,35 +604,37 @@ function loadScenario(key) {
     document.getElementById(`esc_${i}`).value = v.esc;
     document.querySelectorAll(`#flags_${i} .check-item`).forEach(el => {
       const id = el.querySelector('input').value;
-      if (v.flags.includes(id)) { el.classList.add('checked'); el.querySelector('input').checked = true; }
-      else { el.classList.remove('checked'); el.querySelector('input').checked = false; }
+      const on = v.flags.includes(id);
+      el.classList.toggle('checked', on);
+      el.querySelector('input').checked = on;
     });
   }
-  setTimeout(() => calculateScore(), 200);
+  setTimeout(() => calculateAndSave(), 300);
 }
 
-function calculateScore() {
+// ── SCORE CALCULATION ──
+function computeScore() {
   const weights = [0.20, 0.30, 0.50];
   let resScore=0, sentScore=0, satScore=0, escScore=0, flagScore=0;
-
-  for (let i=0;i<3;i++) {
+  const visitData = [];
+  for (let i = 0; i < 3; i++) {
     const w = weights[i];
     const res = parseInt(document.getElementById(`res_${i}`).value);
     const sent = parseInt(document.getElementById(`sent_${i}`).value);
     const satRaw = parseInt(document.getElementById(`sat_${i}`).value);
     const sat = (11 - satRaw) * 10 / 9;
     const esc = parseInt(document.getElementById(`esc_${i}`).value);
-    const flags = document.querySelectorAll(`#flags_${i} .check-item.checked`).length;
+    const flagEls = document.querySelectorAll(`#flags_${i} .check-item.checked`);
+    const flags = Array.from(flagEls).map(el => el.querySelector('input').value);
     resScore += w * res;
     sentScore += w * sent;
     satScore += w * sat;
     escScore += w * esc;
-    flagScore += w * Math.min(flags * 5, 20);
+    flagScore += w * Math.min(flags.length * 5, 20);
+    visitData.push({ resolution: res, sentiment: sent, satisfaction: satRaw, escalation: esc, flags });
   }
-
-  const raw = resScore*0.20 + sentScore*0.25 + satScore*0.20 + escScore*0.15 + flagScore*0.20;
+  const raw = resScore*.20 + sentScore*.25 + satScore*.20 + escScore*.15 + flagScore*.20;
   const score = Math.round(Math.min((raw/12.2)*100, 100));
-
   const breakdown = {
     'Resolution Quality': Math.round(resScore*10),
     'Customer Sentiment': Math.round(sentScore*10),
@@ -1389,153 +642,211 @@ function calculateScore() {
     'Escalation History': Math.round(escScore*10),
     'Issue Flags': Math.round(flagScore*5),
   };
+  return { score, breakdown, visitData };
+}
 
-  renderScore(score, breakdown);
+function getRiskInfo(score) {
+  if (score <= 25) return { color:'var(--low)', label:'LOW RISK', desc:'Customer is satisfied. Standard service flow.', action:'Proceed normally. Send thank-you SMS after completion.', flags:[] };
+  if (score <= 50) return { color:'var(--medium)', label:'MODERATE RISK', desc:'Mild frustration detected. Handle with care.', action:'Assign senior technician. Give proactive updates. Small goodwill gesture recommended.', flags:['Senior Tech','Proactive Update'] };
+  if (score <= 75) return { color:'var(--high)', label:'HIGH RISK', desc:'Repeated unresolved issues. Escalation likely without action.', action:'Alert Service Manager now. Offer priority lane and free re-inspection. Document all.', flags:['Manager Alert','Priority Lane','Document All'] };
+  return { color:'var(--critical)', label:'CRITICAL', desc:'High probability of consumer complaint or 1-star review.', action:'Service Head must intervene. Offer compensation or full re-work. Contact brand support.', flags:['Service Head','Immediate','Compensation','Brand Escalation'] };
 }
 
 function renderScore(score, breakdown) {
   document.getElementById('placeholderMsg').style.display = 'none';
   document.getElementById('scoreContent').style.display = 'block';
-
   const circ = 2 * Math.PI * 65;
   const ring = document.getElementById('ringFill');
   ring.style.strokeDasharray = circ;
   ring.style.strokeDashoffset = circ;
   setTimeout(() => ring.style.strokeDashoffset = circ - (score/100)*circ, 50);
-
-  let color, label, desc, action, flags=[];
-  if (score <= 25) {
-    color='var(--low)'; label='LOW RISK';
-    desc='Customer is satisfied. Standard service flow applies.';
-    action='Proceed normally. Send a thank-you SMS after service completion.';
-  } else if (score <= 50) {
-    color='var(--medium)'; label='MODERATE RISK';
-    desc='Mild frustration signals detected. Handle with care.';
-    action='Assign senior technician. Give proactive updates. Consider a small goodwill gesture.';
-    flags=['Senior Tech','Proactive Update'];
-  } else if (score <= 75) {
-    color='var(--high)'; label='HIGH RISK';
-    desc='Customer shows repeated unresolved issues. Escalation likely without action.';
-    action='Alert Service Manager now. Offer priority lane and free re-inspection. Document all interactions.';
-    flags=['Manager Alert','Priority Lane','Document All','Free Inspection'];
-  } else {
-    color='var(--critical)'; label='CRITICAL';
-    desc='High probability of consumer complaint, 1-star review, or brand escalation.';
-    action='Service Head must intervene immediately. Offer compensation, full re-work, or replacement. Contact brand support.';
-    flags=['Service Head','Immediate','Compensation','Brand Escalation'];
-  }
-
-  ring.style.stroke = color;
-  document.getElementById('scoreNum').style.color = color;
-  document.getElementById('scoreLabel').style.color = color;
+  const ri = getRiskInfo(score);
+  ring.style.stroke = ri.color;
+  document.getElementById('scoreNum').style.color = ri.color;
+  document.getElementById('scoreLabel').style.color = ri.color;
   document.getElementById('scoreNum').textContent = score;
-  document.getElementById('scoreLabel').textContent = label;
-  document.getElementById('scoreDesc').textContent = desc;
-
+  document.getElementById('scoreLabel').textContent = ri.label;
+  document.getElementById('scoreDesc').textContent = ri.desc;
   const bDiv = document.getElementById('breakdown');
   bDiv.innerHTML = Object.entries(breakdown).map(([k,v]) => `
     <div class="breakdown-item">
       <div class="breakdown-label">${k}</div>
-      <div class="breakdown-bar-wrap">
-        <div class="breakdown-bar" style="width:${Math.min(v,100)}%; background:${color}"></div>
-      </div>
-      <div class="breakdown-val" style="color:${color}">${Math.min(v,100)}</div>
+      <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${Math.min(v,100)}%;background:${ri.color}"></div></div>
+      <div class="breakdown-val" style="color:${ri.color}">${Math.min(v,100)}</div>
     </div>`).join('');
-
   const ab = document.getElementById('actionBox');
   ab.style.display = 'block';
-  ab.style.borderColor = color;
-  document.getElementById('actionText').textContent = action;
-  document.getElementById('riskFlags').innerHTML = flags.map(f=>`<span class="risk-tag">${f}</span>`).join('');
+  ab.style.borderColor = ri.color;
+  document.getElementById('actionText').textContent = ri.action;
+  document.getElementById('riskFlags').innerHTML = ri.flags.map(f=>`<span class="risk-tag">${f}</span>`).join('');
 }
 
-// ── Page navigation ──
-function openTool() {
-  document.getElementById('landing').style.display = 'none';
-  document.getElementById('tool-page').style.display = 'block';
-}
-
-function goBack() {
-  document.getElementById('tool-page').style.display = 'none';
-  document.getElementById('landing').style.display = 'flex';
-}
-
-function openHowItWorks() {
-  document.getElementById('howModal').classList.add('open');
-}
-
-function closeModal() {
-  document.getElementById('howModal').classList.remove('open');
-}
-
-document.getElementById('howModal').addEventListener('click', function(e) {
-  if (e.target === this) closeModal();
-});
-
-// ── Walkthrough ──
-const WT_STEPS = [
-  { target:'scenario-panel', title:'Start with a Demo Scenario', text:'Pick a preset customer — Rajesh (angry repeat complainant), Sunita (moderate risk), or Vikram (happy loyal customer). This simulates what a real DMS would auto-load.' },
-  { target:'cust-panel', title:'Customer & Visit Context', text:'In production, this populates from your CRM/DMS automatically when the customer\'s job card is opened. Right now you enter it manually to try the tool.' },
-  { target:'vcard_0', title:'Oldest Visit Data', text:'Rate their oldest visit — was the issue resolved? How were they feeling? This gets 20% weight since it\'s oldest.' },
-  { target:'vcard_2', title:'Most Recent Visit — Highest Weight', text:'This visit carries 50% of the final score. Recent frustration is the strongest predictor of escalation.' },
-  { target:'calc-btn', title:'Calculate the Risk Score', text:'Hit this to run the weighted algorithm across all 5 parameters and 3 visits. The score appears instantly on the right panel.' },
-  { target:'score-panel', title:'The Risk Score Output', text:'The ring gauge, risk band (Low/Moderate/High/Critical), component breakdown, and recommended action — everything a service advisor or manager needs at a glance.' },
-];
-
-let wtStep = 0;
-let prevHighlight = null;
-
-function startWalkthrough() {
-  wtStep = 0;
-  showWtStep();
-}
-
-function showWtStep() {
-  const s = WT_STEPS[wtStep];
-  const el = document.getElementById(s.target);
-  
-  if (prevHighlight) prevHighlight.classList.remove('wt-highlight');
-  if (el) { el.classList.add('wt-highlight'); prevHighlight = el; el.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
-
-  document.getElementById('wtStepLabel').textContent = `Step ${wtStep+1} of ${WT_STEPS.length}`;
-  document.getElementById('wtTitle').textContent = s.title;
-  document.getElementById('wtText').textContent = s.text;
-
-  const dots = document.getElementById('wtDots');
-  dots.innerHTML = WT_STEPS.map((_,i) => `<div class="wt-dot${i===wtStep?' active':''}"></div>`).join('');
-
-  document.getElementById('wtPrev').style.opacity = wtStep === 0 ? '0.3' : '1';
-  const nxt = document.getElementById('wtNext');
-  nxt.textContent = wtStep === WT_STEPS.length-1 ? 'Done ✓' : 'Next →';
-
-  const tip = document.getElementById('wtTooltip');
-  tip.style.display = 'block';
-  if (el) {
-    const r = el.getBoundingClientRect();
-    let top = r.bottom + 12 + window.scrollY;
-    let left = Math.max(10, Math.min(r.left, window.innerWidth - 310));
-    tip.style.top = top + 'px';
-    tip.style.left = left + 'px';
-  } else {
-    tip.style.top = '80px'; tip.style.left = '20px';
+// ── CALCULATE + SAVE ──
+async function calculateAndSave() {
+  const { score, breakdown, visitData } = computeScore();
+  renderScore(score, breakdown);
+  if (!dbConnected) {
+    showToast('⚠️ Score calculated but not saved — DB not connected', 'warn');
+    return;
+  }
+  // Show saving state
+  const ss = document.getElementById('saveStatus');
+  ss.style.display = 'flex';
+  ss.className = 'save-status saving';
+  document.getElementById('saveMsg').textContent = 'Saving to database...';
+  const ri = getRiskInfo(score);
+  const payload = {
+    customer_name: document.getElementById('custName').value || 'Unknown',
+    vehicle: document.getElementById('custProd').value || '',
+    service_type: document.getElementById('serviceType').value || '',
+    advisor: document.getElementById('advisor').value || '',
+    service_center: document.getElementById('center').value || '',
+    phone: document.getElementById('phone').value || '',
+    score,
+    risk_band: ri.label,
+    visit1_resolution: visitData[0].resolution,
+    visit1_sentiment: visitData[0].sentiment,
+    visit1_satisfaction: visitData[0].satisfaction,
+    visit1_escalation: visitData[0].escalation,
+    visit2_resolution: visitData[1].resolution,
+    visit2_sentiment: visitData[1].sentiment,
+    visit2_satisfaction: visitData[1].satisfaction,
+    visit2_escalation: visitData[1].escalation,
+    visit3_resolution: visitData[2].resolution,
+    visit3_sentiment: visitData[2].sentiment,
+    visit3_satisfaction: visitData[2].satisfaction,
+    visit3_escalation: visitData[2].escalation,
+    flags: visitData.map(v => v.flags)
+  };
+  try {
+    const { error } = await db.from('escalation_scores').insert([payload]);
+    if (error) throw error;
+    ss.className = 'save-status saved';
+    document.getElementById('saveMsg').textContent = '✓ Score saved to database successfully';
+    showToast('✓ Score saved for ' + (payload.customer_name), 'success');
+    setTimeout(() => ss.style.display = 'none', 3000);
+  } catch(e) {
+    ss.className = 'save-status error';
+    document.getElementById('saveMsg').textContent = '✗ Save failed: ' + e.message;
+    showToast('Save failed — check console', 'error');
+    console.error('Supabase insert error:', e);
   }
 }
 
-function wtMove(dir) {
-  wtStep += dir;
-  if (wtStep < 0) wtStep = 0;
-  if (wtStep >= WT_STEPS.length) {
-    closeWt(); return;
+// ── DASHBOARD ──
+let distChart = null, bandChart = null;
+
+async function loadDashboard() {
+  if (!dbConnected) {
+    document.getElementById('tableBody').innerHTML = '<div class="empty-state">Database not connected. Calculate a score first to see data here.</div>';
+    return;
   }
-  showWtStep();
+  try {
+    const { data, error } = await db.from('escalation_scores').select('*').order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    if (!data || data.length === 0) {
+      document.getElementById('tableBody').innerHTML = '<div class="empty-state">No scores yet. Go to Score Tool and calculate some scores — they\'ll appear here.</div>';
+      setKPIs([], 0, 0, 0);
+      return;
+    }
+    const total = data.length;
+    const critical = data.filter(r => r.score >= 76).length;
+    const avg = Math.round(data.reduce((s,r) => s+r.score, 0) / total);
+    const saved = critical * 18000;
+    setKPIs(data, total, critical, avg, saved);
+    renderDistChart(data);
+    renderBandChart(data);
+    renderTable(data.slice(0, 15));
+  } catch(e) {
+    document.getElementById('tableBody').innerHTML = `<div class="empty-state">Error loading data: ${e.message}</div>`;
+    console.error(e);
+  }
 }
 
-function closeWt() {
-  document.getElementById('wtTooltip').style.display = 'none';
-  if (prevHighlight) { prevHighlight.classList.remove('wt-highlight'); prevHighlight = null; }
+function setKPIs(data, total, critical, avg, saved) {
+  document.getElementById('kpiTotal').textContent = total || '0';
+  document.getElementById('kpiCritical').textContent = critical || '0';
+  document.getElementById('kpiAvg').textContent = avg || '—';
+  document.getElementById('kpiSaved').textContent = saved ? '₹' + (saved/1000).toFixed(0) + 'K' : '₹0';
+  document.getElementById('kpiTotalSub').textContent = total ? 'All time' : 'No data yet';
+  document.getElementById('kpiCriticalSub').textContent = critical ? `${Math.round(critical/total*100)}% of total` : '';
+  document.getElementById('kpiAvgSub').textContent = avg > 50 ? '↑ Above safe threshold' : avg ? '↓ Within safe range' : '';
+  document.getElementById('kpiSavedSub').textContent = saved ? 'Based on ₹18K avg complaint cost' : '';
 }
 
+function renderDistChart(data) {
+  const ctx = document.getElementById('scoreDistChart').getContext('2d');
+  const buckets = [0,0,0,0,0]; // 0-20,21-40,41-60,61-80,81-100
+  data.forEach(r => {
+    const b = Math.min(Math.floor(r.score/20), 4);
+    buckets[b]++;
+  });
+  if (distChart) distChart.destroy();
+  distChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['0–20','21–40','41–60','61–80','81–100'],
+      datasets: [{
+        data: buckets,
+        backgroundColor: ['rgba(46,204,113,.7)','rgba(46,204,113,.5)','rgba(240,160,69,.7)','rgba(232,98,42,.7)','rgba(231,76,60,.8)'],
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#8891b0' } },
+        y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#8891b0', precision: 0 } }
+      }
+    }
+  });
+}
+
+function renderBandChart(data) {
+  const ctx = document.getElementById('riskBandChart').getContext('2d');
+  const bands = { 'Low': 0, 'Moderate': 0, 'High': 0, 'Critical': 0 };
+  data.forEach(r => {
+    if (r.score <= 25) bands['Low']++;
+    else if (r.score <= 50) bands['Moderate']++;
+    else if (r.score <= 75) bands['High']++;
+    else bands['Critical']++;
+  });
+  if (bandChart) bandChart.destroy();
+  bandChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(bands),
+      datasets: [{ data: Object.values(bands), backgroundColor: ['rgba(46,204,113,.8)','rgba(240,160,69,.8)','rgba(232,98,42,.8)','rgba(231,76,60,.8)'], borderWidth: 0 }]
+    },
+    options: {
+      plugins: { legend: { labels: { color: '#8891b0', padding: 16 } } },
+      cutout: '65%'
+    }
+  });
+}
+
+function renderTable(data) {
+  if (!data.length) { document.getElementById('tableBody').innerHTML = '<div class="empty-state">No data yet.</div>'; return; }
+  const pillClass = s => s <= 25 ? 'pill-low' : s <= 50 ? 'pill-medium' : s <= 75 ? 'pill-high' : 'pill-critical';
+  const rows = data.map(r => `
+    <tr>
+      <td>${r.customer_name || '—'}</td>
+      <td>${r.vehicle || '—'}</td>
+      <td>${r.service_center || '—'}</td>
+      <td>${r.advisor || '—'}</td>
+      <td><span class="score-pill ${pillClass(r.score)}">${r.score}</span></td>
+      <td style="color:var(--muted2);font-size:.75rem">${new Date(r.created_at).toLocaleDateString('en-IN')}</td>
+    </tr>`).join('');
+  document.getElementById('tableBody').innerHTML = `
+    <table class="risk-table">
+      <thead><tr><th>Customer</th><th>Vehicle</th><th>Center</th><th>Advisor</th><th>Score</th><th>Date</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ── INIT ──
 buildVisits();
+initDB();
 </script>
 </body>
 </html>
